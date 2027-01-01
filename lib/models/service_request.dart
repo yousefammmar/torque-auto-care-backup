@@ -98,9 +98,15 @@ class ServiceRequest {
       status == RequestStatus.assigned &&
       preferredDay.compareTo(DateFormatter.databaseDate(DateTime.now())) > 0;
 
+  //Assigned Job That Was Not Started on Its Day
+  bool get isMissed =>
+      status == RequestStatus.assigned &&
+      preferredDay.compareTo(DateFormatter.databaseDate(DateTime.now())) < 0;
+
   // التاريخ مخزن بصيغة YYYY-MM-DD
   // عشان هيك بنقدر نقارنه كنص عادي
   // واذا كان اكبر من تاريخ اليوم معناها الشغل لسا جاي
+  // واذا كان اصغر معناها راح يومه وما حدا بلش فيه
 
   //Request Number for the Manager
   //The document ID is used when the number is not ready

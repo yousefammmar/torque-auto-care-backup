@@ -252,7 +252,7 @@ class RequestService
 
   // MECHANIC JOBS SECTION
 
-//Watch Today's and Upcoming Mechanic Jobs
+//Watch Unfinished Mechanic Jobs
 Stream<List<ServiceRequest>> watchMechanicJobs()
 {
   return requests
@@ -265,9 +265,6 @@ Stream<List<ServiceRequest>> watchMechanicJobs()
       .snapshots()
       .map((snapshot)
   {
-    //Get Current Date
-    final day = today;
-
     //Convert Documents to Service Requests
     final jobs = snapshot.docs.map((document)
     {
@@ -275,12 +272,6 @@ Stream<List<ServiceRequest>> watchMechanicJobs()
         document.id,
         document.data(),
       );
-    }).where((job)
-    {
-      //Show Active Jobs, Today's Appointments and Upcoming Jobs
-      return job.status == RequestStatus.inProgress ||
-          job.preferredDay == day ||
-          job.isUpcoming;
     }).toList();
 
     //Sort Jobs
@@ -304,14 +295,14 @@ Stream<List<ServiceRequest>> watchMechanicJobs()
 
 
 // هون بنجيب الطلبات الخاصة بالميكانيكي
-// وبنعرض مواعيد اليوم والشغل اللي لسا ما خلصه
-// حتى لو بلش فيه باليوم اللي قبله
+// كل الشغل اللي لسا ما خلصه
+// سواء لليوم او للايام الجاي او راح يومه وما بلش فيه
 
 // وبنعطي الاولوية للشغل اللي بلش فيه
 // وبعدها بنرتب باقي المواعيد حسب الوقت
 
-// وبنجيب كمان شغل الايام الجاي
-// عشان الميكانيكي يعرف شو عنده لقدام
+// وصفحة الشغل هي اللي بتقسمهم
+// حسب isMissed و isUpcoming
 
 
   // HISTORY SECTION

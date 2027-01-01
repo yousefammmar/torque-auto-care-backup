@@ -1,5 +1,5 @@
 // Jebreel (Task 4) | Screen 14 | Widgets p. 25
-// Firebase p. 10 | Display today's and upcoming mechanic jobs
+// Firebase p. 10 | Display missed, today's and upcoming mechanic jobs
 
 import 'package:flutter/material.dart';
 
@@ -252,7 +252,12 @@ class _MyJobsScreenState extends State<MyJobsScreen>
 
             //Today's Jobs
             final jobs = allJobs
-                .where((job) => !job.isUpcoming)
+                .where((job) => !job.isUpcoming && !job.isMissed)
+                .toList();
+
+            //Jobs Not Started on Their Day
+            final missed = allJobs
+                .where((job) => job.isMissed)
                 .toList();
 
             //Coming Days
@@ -289,6 +294,21 @@ class _MyJobsScreenState extends State<MyJobsScreen>
 
                 SizedBox(height: 20),
 
+                //Missed Section
+                if(missed.isNotEmpty) ...
+                [
+                  Text(
+                    'Missed',
+                    style: AppTextStyles.title.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+
+                  ...jobsByDay(missed),
+
+                  SizedBox(height: 14),
+                ],
+
                 //Empty Jobs
                 if(jobs.isEmpty)
                   Center
@@ -296,7 +316,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                     child: Padding
                     (
                       padding: EdgeInsets.only(
-                        top: upcoming.isEmpty ? 100 : 32,
+                        top: allJobs.isEmpty ? 100 : 32,
                       ),
 
                       child: Column
@@ -370,7 +390,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                     style: AppTextStyles.title,
                   ),
 
-                  ...upcomingJobs(upcoming),
+                  ...jobsByDay(upcoming),
                 ],
               ],
             );
@@ -381,10 +401,10 @@ class _MyJobsScreenState extends State<MyJobsScreen>
   }
 
 
-  // UPCOMING JOBS SECTION
+  // OTHER DAYS SECTION
 
-  //Upcoming Jobs Grouped by Day
-  List<Widget> upcomingJobs(List<ServiceRequest> jobs)
+  //Missed or Upcoming Jobs Grouped by Day
+  List<Widget> jobsByDay(List<ServiceRequest> jobs)
   {
     final List<Widget> rows = [];
 
@@ -410,7 +430,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
         previousDay = job.preferredDay;
       }
 
-      //Upcoming Job
+      //Job Row
       rows.add
       (
         Padding

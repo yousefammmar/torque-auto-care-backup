@@ -125,7 +125,7 @@ void main()
   });
 
 
-  test('Only assigned jobs after today are upcoming', ()
+  test('Assigned jobs are missed, today or upcoming', ()
   {
     final now = DateTime.now();
 
@@ -142,6 +142,16 @@ void main()
     expect(upcoming(RequestStatus.assigned, 0), isFalse);
     expect(upcoming(RequestStatus.assigned, -1), isFalse);
     expect(upcoming(RequestStatus.inProgress, 1), isFalse);
+
+    bool missed(RequestStatus status, int offset) =>
+        sampleRequest(status, day: day(offset)).isMissed;
+
+    expect(missed(RequestStatus.assigned, -1), isTrue);
+
+    expect(missed(RequestStatus.assigned, 0), isFalse);
+    expect(missed(RequestStatus.assigned, 1), isFalse);
+    expect(missed(RequestStatus.inProgress, -1), isFalse);
+    expect(missed(RequestStatus.completed, -1), isFalse);
   });
 
 
