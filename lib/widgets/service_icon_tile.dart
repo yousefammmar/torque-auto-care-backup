@@ -3,5 +3,41 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
-import '../core/theme/app_text_styles.dart';
 import '../core/utils/service_icons.dart';
+
+//_________________________IMPORTS_________________________
+
+
+class ServiceIconTile extends StatelessWidget
+{
+  //Icon Information
+  final String icon;
+  final double size;
+
+  //Constructor
+  const ServiceIconTile({
+    super.key,
+    required this.icon,
+    this.size = 46,
+  });
+
+  @override
+  Widget build(BuildContext context)
+  {
+    return Container(
+      width: size,
+      height: size,
+
+      decoration: BoxDecoration(
+        color: AppColors.peach,
+        borderRadius: BorderRadius.circular(14),
+      ),
+
+      child: Icon(
+        ServiceIcons.get(icon),
+        color: AppColors.primary,
+        size: size * 0.5,
+      ),
+    );
+  }
+}

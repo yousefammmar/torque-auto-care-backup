@@ -165,6 +165,53 @@ class UserService
     }).toList();
   }
 
+  //Watch Active Mechanics
+  Stream<List<AppUser>> watchMechanics()
+  {
+    return users
+        .where('role', isEqualTo: 'mechanic')
+        .snapshots()
+        .map((snapshot)
+    {
+      final mechanics = snapshot.docs.map((document)
+      {
+        return AppUser.fromMap(
+          document.id,
+          document.data(),
+        );
+      }).where((mechanic) => mechanic.active).toList();
+
+      //Sort by Name
+      mechanics.sort((a, b) => a.fullName.compareTo(b.fullName));
+
+      return mechanics;
+    });
+  }
+
+  //Create Mechanic Account
+  Future<void> createMechanic({
+    required String fullName,
+    required String email,
+    required String phone,
+    required String password,
+  }) async
+  {
+    await FirebaseFunctions.instance
+        .httpsCallable('createMechanic')
+        .call(
+      {
+        'fullName': fullName.trim(),
+        'email': email.trim(),
+        'phone': phone.trim(),
+        'password': password,
+      },
+    );
+  }
+
+  // ما بنقدر نعمل حساب الميكانيكي من التطبيق مباشرة
+  // لانه الفايربيس رح يسجل خروج المانجر ويدخل بالحساب الجديد
+  // عشان هيك بنستدعي الفنكشن وهي بتعمل الحساب
+
   //Update Notifications
   Future<void> updateNotifications(bool value) async
   {

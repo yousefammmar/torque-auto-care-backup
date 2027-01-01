@@ -187,7 +187,9 @@ class _RoleHomeState extends State<RoleHome>
           ),
         );
       });
-      
+
+      //Register Current Device
+      await notificationService.initialize();
     }
     catch(error)
     {
@@ -241,7 +243,7 @@ class _RoleHomeState extends State<RoleHome>
         switch(role)
         {
           case UserRole.customer:
-            return const CustomerProfileScreen();
+            return const CustomerShell();
 
           case UserRole.manager:
             return const ManagerShell();

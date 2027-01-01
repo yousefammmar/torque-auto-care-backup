@@ -67,6 +67,13 @@ class Vehicle
     };
   }
 
+  //Vehicle Name Without Year
+  //Example: Toyota Camry
+  String get shortName
+  {
+    return '$make $model';
+  }
+
   //Vehicle Display Name
   String get displayName
   {

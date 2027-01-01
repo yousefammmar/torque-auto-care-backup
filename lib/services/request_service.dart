@@ -3,8 +3,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../core/utils/date_formatter.dart';
+import '../models/address.dart';
+import '../models/app_user.dart';
 import '../models/request_status.dart';
+import '../models/service.dart';
 import '../models/service_request.dart';
+import '../models/vehicle.dart';
 
 //_________________________IMPORTS_________________________
 
@@ -63,6 +68,186 @@ class RequestService
   // هون بنحول التاريخ لنفس الصيغة
   // الموجودة داخل الفايربيس
   // YYYY-MM-DD
+
+
+  // CREATE REQUEST SECTION
+
+  //Create Customer Request
+  Future<String> createRequest({
+    required Service service,
+    required Vehicle vehicle,
+    required Address address,
+    required String contactPhone,
+    required DateTime preferredAt,
+  }) async
+  {
+    final uid = currentUserId;
+
+    final reference = requests.doc();
+
+    await firestore.runTransaction((transaction) async
+    {
+      //Get Customer Information
+      final customer = await transaction.get(
+        firestore.collection('users').doc(uid),
+      );
+
+      //Get Latest Service Information
+      final current = await transaction.get(
+        firestore.collection('services').doc(service.id),
+      );
+
+      //Check Customer
+      if(customer.data()?['role'] != 'customer')
+      {
+        throw StateError('Customer profile not found');
+      }
+
+      //Check Service Availability
+      if(current.data()?['enabled'] != true)
+      {
+        throw StateError('This service is not available right now');
+      }
+
+      final request = ServiceRequest(
+        id: reference.id,
+        status: RequestStatus.newRequest,
+        serviceId: service.id,
+        serviceName: service.name,
+        serviceIcon: service.icon,
+        customerId: uid,
+        customerName: customer.data()?['fullName'] ?? '',
+        contactPhone: contactPhone,
+        vehicle: vehicle,
+        address: address,
+        preferredAt: Timestamp.fromDate(preferredAt),
+        preferredDay: DateFormatter.databaseDate(preferredAt),
+      );
+
+      //Save Request
+      transaction.set(reference,
+      {
+        ...request.toMap(),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    });
+
+    return reference.id;
+  }
+
+
+  // هون بناخد نسخة من معلومات السيارة والعنوان
+  // عشان اذا الكستمر عدلهم بعدين ما يتغير الطلب القديم
+
+  // وبنتأكد انه الخدمة لسا مفعلة
+  // لانه المانجر ممكن يسكرها والكستمر بعبي الطلب
+
+  // رقم الطلب بنتركه null والفنكشن بتعبيه لحالها
+
+
+  // CUSTOMER REQUESTS SECTION
+
+  //Watch Current Customer Requests
+  Stream<List<ServiceRequest>> watchCustomerRequests()
+  {
+    return requests
+        .where('customerId', isEqualTo: currentUserId)
+        .snapshots()
+        .map((snapshot)
+    {
+      final items = convertRequests(snapshot);
+
+      //Sort From Newest to Oldest
+      items.sort((a, b)
+      {
+        //A new request has no server time for a moment
+        final first = a.createdAt ?? Timestamp.now();
+        final second = b.createdAt ?? Timestamp.now();
+
+        return second.compareTo(first);
+      });
+
+      return items;
+    });
+  }
+
+
+  // MANAGER REQUESTS SECTION
+
+  //Watch All Requests
+  Stream<List<ServiceRequest>> watchRequests()
+  {
+    return requests.snapshots().map(convertRequests);
+  }
+
+
+  //Watch Requests on a Selected Day
+  Stream<List<ServiceRequest>> watchRequestsOnDay(String day)
+  {
+    return requests
+        .where('preferredDay', isEqualTo: day)
+        .snapshots()
+        .map(convertRequests);
+  }
+
+
+  //Convert Documents to Service Requests
+  List<ServiceRequest> convertRequests(
+    QuerySnapshot<Map<String, dynamic>> snapshot,
+  )
+  {
+    return snapshot.docs.map((document)
+    {
+      return ServiceRequest.fromMap(
+        document.id,
+        document.data(),
+      );
+    }).toList();
+  }
+
+
+  // ASSIGN MECHANIC SECTION
+
+  //Assign Mechanic to New Request
+  Future<void> assignMechanic(String requestId, AppUser mechanic) async
+  {
+    final reference = requests.doc(requestId);
+
+    await firestore.runTransaction((transaction) async
+    {
+      //Get Request Information
+      final document = await transaction.get(reference);
+
+      final data = document.data();
+
+      //Check Request
+      if(data == null)
+      {
+        throw StateError('Request not found');
+      }
+
+      //Check Request Status
+      if(data['status'] != RequestStatus.newRequest.value)
+      {
+        throw StateError('This request is already assigned');
+      }
+
+      //Save Assigned Mechanic
+      transaction.update(reference,
+      {
+        'status': RequestStatus.assigned.value,
+        'mechanicId': mechanic.uid,
+        'mechanicName': mechanic.fullName,
+        'mechanicPhone': mechanic.phone,
+        'assignedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
+
+  // هون بنستخدم transaction
+  // عشان لو اثنين مانجر فتحوا نفس الطلب بنفس الوقت
+  // اول واحد بس بقدر يعين الميكانيكي
 
 
   // MECHANIC JOBS SECTION

@@ -41,6 +41,30 @@ class Address
     );
   }
 
+  //Create Address from Booking Fields
+  //Example: Rainbow Street, Jabal Amman
+  factory Address.fromInput({
+    required String house,
+    required String street,
+  })
+  {
+    final text = street.trim();
+    final comma = text.lastIndexOf(',');
+
+    return Address
+    (
+      id: '',
+      label: '',
+      house: house.trim(),
+      street: comma < 0 ? text : text.substring(0, comma).trim(),
+      area: comma < 0 ? '' : text.substring(comma + 1).trim(),
+    );
+  }
+
+  // الكستمر بكتب الشارع والمنطقة بنفس الخانة
+  // وهون بنفصلهم عند اخر فاصلة
+  // لانه الميكانيكي بشوف المنطقة لحالها بصفحة الشغل
+
   //Convert Address to Firestore Data
   Map<String, dynamic> toMap()
   {
@@ -64,6 +88,28 @@ class Address
   //Full Address
   String get fullAddress
   {
-    return '$house, $street, $area';
+    final number = house.trim();
+    final road = street.trim();
+    final place = area.trim();
+
+    //Join House and Street
+    //Example: 12 Rainbow Street or Building 12, Rainbow Street
+    final isNumber = RegExp(r'^[0-9]+[A-Za-z]?$').hasMatch(number);
+
+    final line = [number, road]
+        .where((part) => part.isNotEmpty)
+        .join(isNumber ? ' ' : ', ');
+
+    //Skip the area when the street already includes it
+    if(place.isEmpty || road.toLowerCase().contains(place.toLowerCase()))
+    {
+      return line;
+    }
+
+    return line.isEmpty ? place : '$line, $place';
   }
+
+  // بالتصميم الشارع مكتوب معه المنطقة
+  // مثلا Rainbow Street, Jabal Amman
+  // عشان هيك بنتأكد انه ما نكرر اسم المنطقة مرتين
 }

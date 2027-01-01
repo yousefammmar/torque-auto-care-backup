@@ -2,5 +2,34 @@
 
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+
+//_________________________IMPORTS_________________________
+
+
+class SectionLabel extends StatelessWidget
+{
+  //Label Information
+  final String text;
+  final Color color;
+
+  //Constructor
+  const SectionLabel({
+    super.key,
+    required this.text,
+    this.color = const Color(0xFF555B66),
+  });
+
+  @override
+  Widget build(BuildContext context)
+  {
+    return Text(
+      text.toUpperCase(),
+      style: AppTextStyles.label.copyWith(
+        fontSize: 13,
+        letterSpacing: 0.6,
+        color: color,
+      ),
+    );
+  }
+}

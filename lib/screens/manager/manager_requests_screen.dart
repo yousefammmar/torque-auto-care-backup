@@ -15,7 +15,7 @@ class ManagerRequestsScreen extends StatefulWidget {
 
   //Navigation and Filter Actions
   final ValueChanged<String> onFilterChanged;
-  final ValueChanged<String> onOpenRequest;
+  final ValueChanged<ServiceRequest> onOpenRequest;
 
   //Constructor
   const ManagerRequestsScreen({
@@ -30,13 +30,13 @@ class ManagerRequestsScreen extends StatefulWidget {
 
 class _ManagerRequestsScreenState extends State<ManagerRequestsScreen> {
   //Request Stream
-  Stream<List<ServiceRequest>>? requests;
+  late final Stream<List<ServiceRequest>> requests;
 
   void initState() {
     super.initState();
 
-    //TODO: Connect RequestService when Joanne finishes it
-    //requests = RequestService.watchRequests();
+    //Watch All Requests
+    requests = RequestService().watchRequests();
   }
 
   //Filter Requests
@@ -99,9 +99,7 @@ class _ManagerRequestsScreenState extends State<ManagerRequestsScreen> {
 
             //Request List
             Expanded(
-              child: requests == null
-                  ? const SizedBox.shrink()
-                  : StreamBuilder<List<ServiceRequest>>(
+              child: StreamBuilder<List<ServiceRequest>>(
                       stream: requests,
 
                       builder: (context, snapshot) {
@@ -148,8 +146,13 @@ class _ManagerRequestsScreenState extends State<ManagerRequestsScreen> {
                               const SizedBox(height: 10),
 
                           itemBuilder: (context, index) {
-                            //TODO: Connect Joanne's RequestCard
-                            return const SizedBox.shrink();
+                            final request = filteredRequests[index];
+
+                            return RequestCard(
+                              request: request,
+                              isManager: true,
+                              onTap: () => widget.onOpenRequest(request),
+                            );
                           },
                         );
                       },

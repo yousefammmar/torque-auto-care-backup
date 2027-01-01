@@ -92,6 +92,10 @@ class ServiceRequest {
     );
   }
 
+  //Request Number for the Manager
+  //The document ID is used when the number is not ready
+  String get displayNumber => '${number ?? id}';
+
   //Convert ServiceRequest object to Firestore data
   Map<String, dynamic> toMap() {
     return {

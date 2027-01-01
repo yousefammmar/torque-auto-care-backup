@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:torque_auto_care/core/theme/app_colors.dart';
-import 'package:torque_auto_care/core/theme/app_text_styles.dart';
 
 import 'history_screen.dart';
 import 'mechanic_profile_screen.dart';
@@ -50,53 +49,14 @@ class _MechanicShellState extends State<MechanicShell>
   late final List<Widget> pages =
   [
     //Jobs Screen
-    temporaryScreen('My jobs'),
+    const MyJobsScreen(),
 
     //History Screen
-    temporaryScreen('History'),
+    const HistoryScreen(),
 
     //Profile Screen
     const MechanicProfileScreen(),
   ];
-
-
-  // TEMPORARY SECTION
-
-  //Temporary Screen
-  Widget temporaryScreen(String title)
-  {
-    return Scaffold
-    (
-      backgroundColor: AppColors.background,
-
-      body: SafeArea
-      (
-        child: Padding
-        (
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 24,
-          ),
-
-          child: Align
-          (
-            alignment: Alignment.topLeft,
-
-            child: Text
-            (
-              title,
-              style: AppTextStyles.heading,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-
-  // حطينا صفحات مؤقتة عشان نقدر نجرب
-  // النافيجيشن بار قبل ما نخلص باقي الصفحات
-  // ولما نخلصهم بنستبدلهم بالصفحات الحقيقية
 
 
   // BUILD SECTION

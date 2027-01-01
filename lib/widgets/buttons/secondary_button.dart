@@ -2,5 +2,32 @@
 
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text_styles.dart';
+//_________________________IMPORTS_________________________
+
+
+class SecondaryButton extends StatelessWidget
+{
+  //Button Information
+  final String text;
+  final VoidCallback? onPressed;
+
+  //Constructor
+  const SecondaryButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context)
+  {
+    //The white design comes from the app theme
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        child: Text(text),
+      ),
+    );
+  }
+}

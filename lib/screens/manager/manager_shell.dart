@@ -2,8 +2,12 @@
 
 import 'package:flutter/material.dart';
 
+import '../../models/request_status.dart';
+import '../../models/service_request.dart';
+import 'assign_request_screen.dart';
 import 'dashboard_screen.dart';
 import 'manage_services_screen.dart';
+import 'manager_request_screen.dart';
 import 'manager_requests_screen.dart';
 import 'team_screen.dart';
 
@@ -28,6 +32,9 @@ class _ManagerShellState extends State<ManagerShell>
     //Selected Request Filter
     String requestFilter = "all";
 
+    //Request Opened Inside the Requests Tab
+    String? openedRequestId;
+
 
     // هون بنخزن رقم الصفحة اللي المانجر فاتحها حاليا
     // وبنخزن الفلتر اللي اختاره عشان نستخدمه
@@ -40,6 +47,13 @@ class _ManagerShellState extends State<ManagerShell>
     void changeTab(int index)
     {
         setState(() {
+
+          //Pressing Requests Again Returns to the List
+          if(index == 1 && selectedIndex == 1)
+          {
+            openedRequestId = null;
+          }
+
           selectedIndex = index;
         });
     }
@@ -63,6 +77,9 @@ class _ManagerShellState extends State<ManagerShell>
          //Update Selected Filter
           requestFilter = filter;
 
+         //Show the List Instead of an Opened Request
+          openedRequestId = null;
+
          //Navigate to Requests Tab
           selectedIndex = 1;
         });
@@ -75,42 +92,54 @@ class _ManagerShellState extends State<ManagerShell>
 
     // مثلا اذا كبس على New Requests
     // بنفتح صفحة الطلبات وبنعرض الطلبات الجديدة فقط
-    // بعد ما نربط صفحة الطلبات الفعلية
 
 
     // REQUEST DETAILS SECTION
 
-    //Open Selected Request
-    void openRequest(String id)
+    //Open New Request to Assign a Mechanic
+    void assignRequest(String id)
     {
-      //TEMPORARY
-
-        //Navigate to Request Details
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => Scaffold(
-
-                //Request ID
-                appBar: AppBar(
-                  title: Text("Request $id"),
-                ),
-
-                //Temporary Request Details
-                body: const Center(
-                  child: Text("Request details"),
-                ),
-              ),
+              builder: (context) => AssignRequestScreen(requestId: id),
           ),
         );
     }
 
 
-    // هون بناخد الايدي الخاص بالطلب
-    // اللي المانجر اختاره وبنفتح صفحة التفاصيل
+    //Open Selected Request
+    void openRequest(ServiceRequest request)
+    {
+        //New Requests Need a Mechanic First
+        if(request.status == RequestStatus.newRequest)
+        {
+          assignRequest(request.id);
+          return;
+        }
 
-    // حاليا الصفحة مؤقتة لحد ما نخلص
-    // صفحة تفاصيل الطلب وصفحة تعيين الميكانيكي
+        setState(() {
+          openedRequestId = request.id;
+        });
+    }
+
+
+    //Return to Requests List
+    void closeRequest()
+    {
+        setState(() {
+          openedRequestId = null;
+        });
+    }
+
+
+    // هون بنفتح الطلب حسب حالته
+    // اذا الطلب جديد بنفتح صفحة تعيين الميكانيكي
+    // وهاي الصفحة ما فيها نافيجيشن بار بالتصميم
+
+    // واذا الطلب معين او بلش فيه او خلص
+    // بنفتح صفحة المتابعة جوا تاب الطلبات
+    // عشان النافيجيشن بار يضل ظاهر
 
 
     // BUILD SECTION
@@ -134,26 +163,53 @@ class _ManagerShellState extends State<ManagerShell>
                 onViewRequests: viewRequests,
 
                 //Open Request Details
-                onOpenRequest: openRequest,
+                onOpenRequest: assignRequest,
               ),
 
               //Requests Screen
-              //TEMPORARY
-              Center(
-                child: Text("Requests - $requestFilter"),
+              IndexedStack(
+                index: openedRequestId == null ? 0 : 1,
+
+                children: [
+
+                  //Requests List
+                  Scaffold(
+                    body: ManagerRequestsScreen(
+                      selectedFilter: requestFilter,
+                      onOpenRequest: openRequest,
+
+                      //Change Selected Filter
+                      onFilterChanged: (filter) {
+                        setState(() {
+                          requestFilter = filter;
+                        });
+                      },
+                    ),
+                  ),
+
+                  //Opened Request
+                  if(openedRequestId != null)
+                    PopScope(
+                      //Android Back Button Returns to the List
+                      canPop: selectedIndex != 1,
+                      onPopInvokedWithResult: (didPop, result) {
+                        if(!didPop) closeRequest();
+                      },
+
+                      child: ManagerRequestScreen(
+                        key: ValueKey(openedRequestId),
+                        requestId: openedRequestId!,
+                        onBack: closeRequest,
+                      ),
+                    ),
+                ],
               ),
 
               //Team Screen
-              //TEMPORARY
-              const Center(
-                child: Text("Team"),
-              ),
+              const TeamScreen(),
 
               //Services Screen
-              //TEMPORARY
-              const Center(
-                child: Text("Services"),
-              ),
+              const ManageServicesScreen(),
             ],
           ),
 

@@ -5,6 +5,11 @@ import 'package:intl/intl.dart' show DateFormat;
 //_________________________IMPORTS_________________________
 class DateFormatter
 {
+  // استخدمنا en_US لانها موجودة جاهزة بمكتبة intl
+  // واذا كتبنا en لحالها التطبيق بضرب
+  // لانه بدها initializeDateFormatting بالاول
+
+
   // DATE SECTION
 
   //Short Date
@@ -13,7 +18,7 @@ class DateFormatter
   {
     return DateFormat(
       'EEE d MMM',
-      'en',
+      'en_US',
     ).format(date.toLocal());
   }
 
@@ -24,7 +29,7 @@ class DateFormatter
   {
     return DateFormat(
       'EEE, d MMM',
-      'en',
+      'en_US',
     ).format(date.toLocal());
   }
 
@@ -35,7 +40,7 @@ class DateFormatter
   {
     return DateFormat(
       'EEEE d MMM',
-      'en',
+      'en_US',
     ).format(date.toLocal());
   }
 
@@ -46,7 +51,7 @@ class DateFormatter
   {
     return DateFormat(
       'MMMM yyyy',
-      'en',
+      'en_US',
     ).format(date.toLocal());
   }
 
@@ -92,7 +97,7 @@ class DateFormatter
   {
     return DateFormat(
       'h:mm a',
-      'en',
+      'en_US',
     ).format(date.toLocal());
   }
 
@@ -103,7 +108,7 @@ class DateFormatter
   {
     return DateFormat(
       'HH:mm',
-      'en',
+      'en_US',
     ).format(date.toLocal());
   }
 
@@ -139,7 +144,7 @@ class DateFormatter
   {
     return DateFormat(
       'yyyy-MM-dd',
-      'en',
+      'en_US',
     ).format(date.toLocal());
   }
 

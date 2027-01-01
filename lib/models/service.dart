@@ -1,4 +1,6 @@
 // Member 3 (Task 3) | Screens 1–2, 13 | Widgets pp. 11–13, 24 (services p. 35) | Firebase p. 5 | Service name, icon, duration and availability. | Shared with Joanne
+import '../core/utils/duration_formatter.dart';
+
 class Service
 {
   final String id;
@@ -43,10 +45,6 @@ class Service
 
   String get durationLabel
   {
-    final hours = durationMin ~/ 60;
-    final minutes = durationMin % 60;
-    if(hours == 0) return 'About $minutes min';
-    if(minutes == 0) return 'About $hours hr';
-    return 'About $hours hr $minutes min';
+    return DurationFormatter.estimate(durationMin);
   }
 }

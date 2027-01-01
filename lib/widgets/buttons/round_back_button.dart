@@ -3,5 +3,34 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text_styles.dart';
 import 'round_icon_button.dart';
+
+//_________________________IMPORTS_________________________
+
+
+class RoundBackButton extends StatelessWidget
+{
+  //Custom Back Action
+  final VoidCallback? onPressed;
+
+  //Constructor
+  const RoundBackButton({super.key, this.onPressed});
+
+  @override
+  Widget build(BuildContext context)
+  {
+    return RoundIconButton(
+      icon: Icons.chevron_left,
+      tooltip: 'Back',
+      backgroundColor: AppColors.white,
+      iconColor: AppColors.ink,
+      iconSize: 26,
+      onPressed: onPressed ?? () => Navigator.maybePop(context),
+    );
+  }
+
+
+  // اذا الصفحة مفتوحة جوا التاب مش فوقه
+  // بنبعث onPressed عشان نرجع للقائمة
+  // غير هيك بنرجع للصفحة اللي قبلها بشكل طبيعي
+}

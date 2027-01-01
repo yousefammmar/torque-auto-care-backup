@@ -13,7 +13,7 @@ import '../../widgets/layout/section_label.dart';
 
 import 'dart:async';
 
-import 'package:intl/intl.dart';
+import 'job_screen.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -164,6 +164,24 @@ class _MyJobsScreenState extends State<MyJobsScreen>
   }
 
 
+  // NAVIGATION SECTION
+
+  //Open Selected Job
+  void openJob(ServiceRequest job)
+  {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => JobScreen(requestId: job.id),
+      ),
+    );
+  }
+
+
+  // اول شغل بالقائمة بنعرضه بالكرت الكبير
+  // وباقي الشغل بنعرضه تحت Later today
+
+
   // BUILD SECTION
 
   @override
@@ -233,10 +251,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                 snapshot.data ?? <ServiceRequest>[];
 
             //Get Current Date
-            final date = DateFormat(
-              'EEEE d MMM',
-              'en',
-            ).format(DateTime.now());
+            final date = DateFormatter.longDate(DateTime.now());
 
             return ListView
             (
@@ -304,8 +319,34 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                   ),
 
                 //Next Up Card
+                if(jobs.isNotEmpty)
+                  NextUpCard
+                  (
+                    job: jobs.first,
+                    onOpen: () => openJob(jobs.first),
+                  ),
 
                 //Later Today Section
+                if(jobs.length > 1) ...
+                [
+                  SizedBox(height: 24),
+
+                  SectionLabel(text: 'Later today'),
+
+                  SizedBox(height: 10),
+
+                  for(final job in jobs.skip(1))
+                    Padding
+                    (
+                      padding: EdgeInsets.only(bottom: 10),
+
+                      child: JobRow
+                      (
+                        job: job,
+                        onTap: () => openJob(job),
+                      ),
+                    ),
+                ],
               ],
             );
           },

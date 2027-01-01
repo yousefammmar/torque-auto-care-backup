@@ -73,15 +73,15 @@ class AppRouter
     {
       //Customer Home Screen
       case UserRole.customer:
-        return const CustomerProfileScreen();
+        return const CustomerShell();
 
       //Manager Home Screen
       case UserRole.manager:
-        return const DashboardScreen();
+        return const ManagerShell();
 
       //Mechanic Home Screen
       case UserRole.mechanic:
-        return const MechanicProfileScreen();
+        return const MechanicShell();
     }
   }
 
@@ -89,12 +89,7 @@ class AppRouter
   // هسا كل يوزر عنده صفحة رئيسية مختلفة
   // بناء على الرول تاعه الموجود بالفايربيس
 
-  // حاليا حاطين البروفايل للكستمر والميكانيكي
-  // والداشبورد للمانجر
-
-  // لما يخلصوا الشباب النافيجيشن بار
-  // بنغير الصفحات الرئيسية للصفحات التالية
-
+  // وكل صفحة رئيسية فيها النافيجيشن بار الخاص فيها
   // CustomerShell()
   // ManagerShell()
   // MechanicShell()

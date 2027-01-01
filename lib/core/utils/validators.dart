@@ -85,6 +85,19 @@ class Validators
     return null;
   }
 
+  //Vehicle year validation
+  static String? year(String? value)
+  {
+    final year = int.tryParse(value?.trim() ?? '');
+
+    if(year == null || year < 1886 || year > DateTime.now().year + 1)
+    {
+      return 'Enter a valid year';
+    }
+
+    return null;
+  }
+
   //Required field validation
   static String? requiredField(String? value)
   {
