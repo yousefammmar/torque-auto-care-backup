@@ -112,6 +112,18 @@ void main()
   });
 
 
+  test('Street needs an area', ()
+  {
+    expect(Validators.streetAndArea('Rainbow Street, Jabal Amman'), isNull);
+    expect(Validators.streetAndArea('شارع الرينبو، جبل عمان'), isNull);
+
+    expect(Validators.streetAndArea(''), isNotNull);
+    expect(Validators.streetAndArea('Rainbow street'), isNotNull);
+    expect(Validators.streetAndArea('Rainbow street, '), isNotNull);
+    expect(Validators.streetAndArea(', Jabal Amman'), isNotNull);
+  });
+
+
   test('Vehicle year validation', ()
   {
     expect(Validators.year('2019'), isNull);

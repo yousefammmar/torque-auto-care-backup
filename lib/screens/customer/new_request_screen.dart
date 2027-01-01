@@ -597,7 +597,12 @@ class _NewRequestScreenState extends State<NewRequestScreen>
 
       checkedField('House', 'Building 12', house),
       const SizedBox(height: 14),
-      checkedField('Street', 'Rainbow Street, Jabal Amman', street),
+      checkedField(
+        'Street and area',
+        'Rainbow Street, Jabal Amman',
+        street,
+        validator: Validators.streetAndArea,
+      ),
       const SizedBox(height: 14),
 
       //Contact Phone
@@ -610,8 +615,9 @@ class _NewRequestScreenState extends State<NewRequestScreen>
   Widget checkedField(
     String label,
     String hint,
-    TextEditingController controller,
-  )
+    TextEditingController controller, {
+    String? Function(String?) validator = Validators.requiredField,
+  })
   {
     return ListenableBuilder
     (
@@ -622,10 +628,10 @@ class _NewRequestScreenState extends State<NewRequestScreen>
         label: label,
         hint: hint,
         controller: controller,
-        validator: Validators.requiredField,
+        validator: validator,
 
-        //Show Check When the Field is Filled
-        suffixIcon: controller.text.trim().isEmpty
+        //Show Check When the Field is Correct
+        suffixIcon: validator(controller.text) != null
             ? null
             : const Icon(Icons.check_circle, color: AppColors.ink),
       ),

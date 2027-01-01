@@ -1,5 +1,9 @@
 // Yousef (Task 1) | Screens 2, 20–21 | Widgets pp. 12–13, 31–32 | Validate email, password length, phone and required fields. | Shared with Joanne
 
+import '../../models/address.dart';
+
+//_________________________IMPORTS_________________________
+
 class Validators
 {
   //Email validation
@@ -97,6 +101,23 @@ class Validators
 
     return null;
   }
+
+  //Street and area validation
+  //Example: Rainbow Street, Jabal Amman
+  static String? streetAndArea(String? value)
+  {
+    final address = Address.fromInput(house: '', street: value ?? '');
+
+    if(address.street.isEmpty || address.area.isEmpty)
+    {
+      return 'Add the area after a comma';
+    }
+
+    return null;
+  }
+
+  // الفايربيس ما بقبل الطلب اذا المنطقة فاضية
+  // عشان هيك بنطلبها من الكستمر قبل ما نبعث الطلب
 
   //Required field validation
   static String? requiredField(String? value)

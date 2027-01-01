@@ -49,7 +49,7 @@ class Address
   })
   {
     final text = street.trim();
-    final comma = text.lastIndexOf(',');
+    final comma = text.lastIndexOf(RegExp('[,،]'));
 
     return Address
     (
