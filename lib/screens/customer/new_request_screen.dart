@@ -1,5 +1,6 @@
 // Joanne (Task 2) | Screen 2 | Widgets pp. 12–13 | Firebase pp. 7, 10 | New request with vehicle, address, phone and appointment fields.
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -355,6 +356,22 @@ class _NewRequestScreenState extends State<NewRequestScreen>
       if(!mounted) return;
       setState(() => sending = false);
       showMessage(error.message);
+    }
+    on FirebaseException catch(error)
+    {
+      //Show the Reason in the Console
+      debugPrint('Unable to send request: ${error.code}');
+
+      if(!mounted) return;
+      setState(() => sending = false);
+      showMessage(switch(error.code)
+      {
+        'permission-denied' =>
+          'Firebase did not allow this request (permission denied).',
+        'unavailable' =>
+          'No connection. Please check your internet and try again.',
+        _ => 'Unable to send your request (${error.code}).',
+      });
     }
     catch(error)
     {
