@@ -75,19 +75,30 @@ class CatalogService
   {
     return services
         .where('enabled', isEqualTo: true)
-        .orderBy('sortOrder')
         .snapshots()
         .map((snapshot)
     {
-      return snapshot.docs.map((document)
+      final enabledServices = snapshot.docs.map((document)
       {
         return Service.fromMap(
           document.id,
           document.data(),
         );
       }).toList();
+
+      //Sort Services
+      enabledServices.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
+      return enabledServices;
     });
   }
+
+
+  // الترتيب هون بنعمله بالتطبيق مش بالفايربيس
+  // لانه where مع orderBy على حقلين مختلفين
+  // بدهم composite index وبدونه الخدمات ما بتظهر
+
+
   // عشان نضل متذكرين هسا عنا احنا نوعين من الخدمات الي رح تكون موجوده 
   // اشي رح يبين واشي لا بناء على الموجودين جوا ال "watchEnabledServices" ليش؟ 
   // احنا عنا مثلا ٥٠ خدمه بس انا ما عندي ناس كفايه عشان يشتغلو كل ال٥٠ خدمه هذول 
