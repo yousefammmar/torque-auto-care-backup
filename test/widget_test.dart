@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:torque_auto_care/core/utils/date_formatter.dart';
 import 'package:torque_auto_care/core/utils/duration_formatter.dart';
 import 'package:torque_auto_care/core/utils/validators.dart';
 import 'package:torque_auto_care/models/address.dart';
@@ -18,7 +19,7 @@ import 'package:torque_auto_care/widgets/progress_timeline.dart';
 
 
 //Sample Request
-ServiceRequest sampleRequest(RequestStatus status)
+ServiceRequest sampleRequest(RequestStatus status, {String day = '2026-12-20'})
 {
   final time = Timestamp.fromDate(DateTime(2026, 12, 20, 10));
 
@@ -49,7 +50,7 @@ ServiceRequest sampleRequest(RequestStatus status)
       street: 'Rainbow Street, Jabal Amman',
     ),
     preferredAt: time,
-    preferredDay: '2026-12-20',
+    preferredDay: day,
     mechanicName: at(RequestStatus.assigned) == null ? null : 'Omar Khalil',
     createdAt: time,
     assignedAt: at(RequestStatus.assigned),
@@ -121,6 +122,26 @@ void main()
     expect(Validators.streetAndArea('Rainbow street'), isNotNull);
     expect(Validators.streetAndArea('Rainbow street, '), isNotNull);
     expect(Validators.streetAndArea(', Jabal Amman'), isNotNull);
+  });
+
+
+  test('Only assigned jobs after today are upcoming', ()
+  {
+    final now = DateTime.now();
+
+    String day(int offset) => DateFormatter.databaseDate(
+      DateTime(now.year, now.month, now.day + offset),
+    );
+
+    bool upcoming(RequestStatus status, int offset) =>
+        sampleRequest(status, day: day(offset)).isUpcoming;
+
+    expect(upcoming(RequestStatus.assigned, 1), isTrue);
+    expect(upcoming(RequestStatus.assigned, 40), isTrue);
+
+    expect(upcoming(RequestStatus.assigned, 0), isFalse);
+    expect(upcoming(RequestStatus.assigned, -1), isFalse);
+    expect(upcoming(RequestStatus.inProgress, 1), isFalse);
   });
 
 

@@ -1,5 +1,5 @@
 // Jebreel (Task 4) | Screen 14 | Widgets p. 25
-// Firebase p. 10 | Display today's mechanic jobs
+// Firebase p. 10 | Display today's and upcoming mechanic jobs
 
 import 'package:flutter/material.dart';
 
@@ -247,8 +247,18 @@ class _MyJobsScreenState extends State<MyJobsScreen>
             }
 
             //Get Jobs
-            final jobs =
+            final allJobs =
                 snapshot.data ?? <ServiceRequest>[];
+
+            //Today's Jobs
+            final jobs = allJobs
+                .where((job) => !job.isUpcoming)
+                .toList();
+
+            //Coming Days
+            final upcoming = allJobs
+                .where((job) => job.isUpcoming)
+                .toList();
 
             //Get Current Date
             final date = DateFormatter.longDate(DateTime.now());
@@ -286,7 +296,7 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                     child: Padding
                     (
                       padding: EdgeInsets.only(
-                        top: 100,
+                        top: upcoming.isEmpty ? 100 : 32,
                       ),
 
                       child: Column
@@ -309,7 +319,9 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                           SizedBox(height: 6),
 
                           Text(
-                            'Your assigned jobs will appear here.',
+                            upcoming.isEmpty
+                                ? 'Your assigned jobs will appear here.'
+                                : 'Your upcoming jobs are below.',
                             style: AppTextStyles.small,
                             textAlign: TextAlign.center,
                           ),
@@ -347,6 +359,19 @@ class _MyJobsScreenState extends State<MyJobsScreen>
                       ),
                     ),
                 ],
+
+                //Upcoming Section
+                if(upcoming.isNotEmpty) ...
+                [
+                  SizedBox(height: 32),
+
+                  Text(
+                    'Upcoming',
+                    style: AppTextStyles.title,
+                  ),
+
+                  ...upcomingJobs(upcoming),
+                ],
               ],
             );
           },
@@ -354,4 +379,59 @@ class _MyJobsScreenState extends State<MyJobsScreen>
       ),
     );
   }
+
+
+  // UPCOMING JOBS SECTION
+
+  //Upcoming Jobs Grouped by Day
+  List<Widget> upcomingJobs(List<ServiceRequest> jobs)
+  {
+    final List<Widget> rows = [];
+
+    String? previousDay;
+
+    for(final job in jobs)
+    {
+      //Day Label
+      if(job.preferredDay != previousDay)
+      {
+        rows.add
+        (
+          Padding
+          (
+            padding: EdgeInsets.only(top: 14, bottom: 10),
+
+            child: SectionLabel(
+              text: DateFormatter.shortDate(job.preferredAt.toDate()),
+            ),
+          ),
+        );
+
+        previousDay = job.preferredDay;
+      }
+
+      //Upcoming Job
+      rows.add
+      (
+        Padding
+        (
+          padding: EdgeInsets.only(bottom: 10),
+
+          child: JobRow
+          (
+            job: job,
+            showTime: true,
+            onTap: () => openJob(job),
+          ),
+        ),
+      );
+    }
+
+    return rows;
+  }
+
+
+  // الشغل بوصلنا مرتب حسب الوقت
+  // فكل ما يتغير اليوم بنحط عنوان جديد
+  // وتحته شغل هداك اليوم مع الساعة
 }

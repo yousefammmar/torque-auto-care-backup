@@ -1,5 +1,6 @@
 // Joanne (Task 2) | Screens 2, 4–6, 8–12, 14–18 | Widgets pp. 12–13, 15–17, 19–23, 25–29 (requests p. 36) | Firebase p. 6 | Booking details, snapshots, assignment and timestamps. | Shared with Member 3, Member 4
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../core/utils/date_formatter.dart';
 import 'address.dart';
 import 'request_status.dart';
 import 'vehicle.dart';
@@ -91,6 +92,15 @@ class ServiceRequest {
       completedAt: data['completedAt'] as Timestamp?,
     );
   }
+
+  //Assigned Job on a Coming Day
+  bool get isUpcoming =>
+      status == RequestStatus.assigned &&
+      preferredDay.compareTo(DateFormatter.databaseDate(DateTime.now())) > 0;
+
+  // التاريخ مخزن بصيغة YYYY-MM-DD
+  // عشان هيك بنقدر نقارنه كنص عادي
+  // واذا كان اكبر من تاريخ اليوم معناها الشغل لسا جاي
 
   //Request Number for the Manager
   //The document ID is used when the number is not ready

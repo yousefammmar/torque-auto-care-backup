@@ -18,14 +18,29 @@ class JobRow extends StatelessWidget
   final ServiceRequest job;
   final VoidCallback? onTap;
 
+  //Show Appointment Time for Upcoming Jobs
+  final bool showTime;
+
   //Constructor
-  const JobRow({super.key, required this.job, this.onTap});
+  const JobRow({
+    super.key,
+    required this.job,
+    this.onTap,
+    this.showTime = false,
+  });
 
   @override
   Widget build(BuildContext context)
   {
     //Finish Time for Completed Jobs
     final finished = job.completedAt?.toDate();
+
+    //Time Next to the Vehicle
+    final time = finished != null
+        ? DateFormatter.eventTime(finished)
+        : showTime
+            ? DateFormatter.appointmentTime(job.preferredAt.toDate())
+            : null;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -53,12 +68,11 @@ class JobRow extends StatelessWidget
 
                     const SizedBox(height: 3),
 
-                    //Vehicle and Finish Time
+                    //Vehicle and Time
                     Text(
-                      finished == null
+                      time == null
                           ? job.vehicle.shortName
-                          : '${job.vehicle.shortName} · '
-                            '${DateFormatter.eventTime(finished)}',
+                          : '${job.vehicle.shortName} · $time',
                       style: AppTextStyles.small,
                     ),
 

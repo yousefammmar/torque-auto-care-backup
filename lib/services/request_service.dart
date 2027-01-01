@@ -252,7 +252,7 @@ class RequestService
 
   // MECHANIC JOBS SECTION
 
-//Watch Today's Mechanic Jobs
+//Watch Today's and Upcoming Mechanic Jobs
 Stream<List<ServiceRequest>> watchMechanicJobs()
 {
   return requests
@@ -277,9 +277,10 @@ Stream<List<ServiceRequest>> watchMechanicJobs()
       );
     }).where((job)
     {
-      //Show Active Jobs and Today's Appointments
+      //Show Active Jobs, Today's Appointments and Upcoming Jobs
       return job.status == RequestStatus.inProgress ||
-          job.preferredDay == day;
+          job.preferredDay == day ||
+          job.isUpcoming;
     }).toList();
 
     //Sort Jobs
@@ -308,6 +309,9 @@ Stream<List<ServiceRequest>> watchMechanicJobs()
 
 // وبنعطي الاولوية للشغل اللي بلش فيه
 // وبعدها بنرتب باقي المواعيد حسب الوقت
+
+// وبنجيب كمان شغل الايام الجاي
+// عشان الميكانيكي يعرف شو عنده لقدام
 
 
   // HISTORY SECTION

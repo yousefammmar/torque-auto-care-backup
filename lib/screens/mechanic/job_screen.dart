@@ -19,6 +19,7 @@ import '../../widgets/buttons/primary_button.dart';
 import '../../widgets/buttons/round_icon_button.dart';
 import '../../widgets/buttons/success_button.dart';
 import '../../widgets/cards/info_card.dart';
+import '../../widgets/cards/notice_card.dart';
 import '../../widgets/cards/status_banner.dart';
 import '../../widgets/layout/page_heading.dart';
 import '../../widgets/layout/title_bar.dart';
@@ -382,6 +383,16 @@ class _JobScreenState extends State<JobScreen>
     {
       //Start Assigned Job
       case RequestStatus.assigned:
+        //Upcoming jobs cannot be started before their day
+        if(job.isUpcoming)
+        {
+          return NoticeCard
+          (
+            text: 'You can start this job on '
+                '${DateFormatter.shortDate(job.preferredAt.toDate())}.',
+          );
+        }
+
         return PrimaryButton
         (
           text: 'Start service',
@@ -418,4 +429,9 @@ class _JobScreenState extends State<JobScreen>
         return const SizedBox.shrink();
     }
   }
+
+
+  // الشغل اللي موعده بيوم ثاني بنعرض تفاصيله بس
+  // لانه اذا كبس Start بالغلط ما بنقدر نرجعه
+  // والكستمر بوصله انه الشغل بلش
 }

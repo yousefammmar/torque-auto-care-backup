@@ -189,9 +189,9 @@ class _JobCompletedScreenState extends State<JobCompletedScreen>
   //Next Job Row
   Widget nextJob(AsyncSnapshot<List<ServiceRequest>> snapshot)
   {
-    //Ignore the job that was just completed
+    //Ignore the job that was just completed and the coming days
     final job = (snapshot.data ?? <ServiceRequest>[])
-        .where((item) => item.id != widget.requestId)
+        .where((item) => item.id != widget.requestId && !item.isUpcoming)
         .firstOrNull;
 
     //Hide the section when there is no next job
