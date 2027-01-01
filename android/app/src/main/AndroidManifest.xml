@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="torque_auto_care"
+        android:label="Torque Auto Care"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
