@@ -113,6 +113,18 @@ void main()
   });
 
 
+  test('Saved address fills the booking field', ()
+  {
+    final saved = Address.fromInput(
+      house: 'Building 12',
+      street: 'Rainbow Street, Jabal Amman',
+    );
+
+    expect(saved.streetLine, 'Rainbow Street, Jabal Amman');
+    expect(Validators.streetAndArea(saved.streetLine), isNull);
+  });
+
+
   test('Street needs an area', ()
   {
     expect(Validators.streetAndArea('Rainbow Street, Jabal Amman'), isNull);

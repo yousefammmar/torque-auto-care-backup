@@ -1,4 +1,4 @@
-// Yousef (Task 1) | Screens 2, 7 | Widgets pp. 12–13, 18 | Firebase pp. 4, 10 | List and add addresses for profile and booking. | Shared with Joanne
+// Yousef (Task 1) | Screens 2, 7 | Widgets pp. 12–13, 18 | Firebase pp. 4, 10 | List, add, edit and delete addresses for profile and booking. | Shared with Joanne
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -98,5 +98,20 @@ class AddressService
       document.id,
       document.data()!,
     );
+  }
+
+  //Update Address
+  Future<void> updateAddress(Address address) async
+  {
+    await addresses.doc(address.id).set(address.toMap());
+  }
+
+  // استخدمنا set بدل update
+  // عشان اذا الكستمر غير العنوان تنحذف احداثيات العنوان القديم
+
+  //Delete Address
+  Future<void> deleteAddress(String addressId) async
+  {
+    await addresses.doc(addressId).delete();
   }
 }

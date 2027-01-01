@@ -85,6 +85,15 @@ class Address
     return toMap();
   }
 
+  //Street and Area in One Line
+  //Example: Rainbow Street, Jabal Amman
+  String get streetLine
+  {
+    return [street.trim(), area.trim()]
+        .where((part) => part.isNotEmpty)
+        .join(', ');
+  }
+
   //Full Address
   String get fullAddress
   {

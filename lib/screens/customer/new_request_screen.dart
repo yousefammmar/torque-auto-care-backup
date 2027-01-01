@@ -175,17 +175,7 @@ class _NewRequestScreenState extends State<NewRequestScreen>
     selectedAddress = address;
 
     house.text = address.house;
-    street.text = streetLine(address);
-  }
-
-
-  //Street and Area in One Field
-  //Example: Rainbow Street, Jabal Amman
-  String streetLine(Address address)
-  {
-    return [address.street.trim(), address.area.trim()]
-        .where((part) => part.isNotEmpty)
-        .join(', ');
+    street.text = address.streetLine;
   }
 
 
@@ -197,7 +187,7 @@ class _NewRequestScreenState extends State<NewRequestScreen>
     //Keep the map location when the saved address was not edited
     if(saved != null &&
         house.text == saved.house &&
-        street.text == streetLine(saved))
+        street.text == saved.streetLine)
     {
       return saved;
     }

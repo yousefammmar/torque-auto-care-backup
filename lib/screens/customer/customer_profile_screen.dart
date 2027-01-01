@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/validators.dart';
 import '../../models/address.dart';
 import '../../models/app_user.dart';
 import '../../models/vehicle.dart';
@@ -93,8 +94,78 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
     }
   }
 
+  //Add or Edit Address
+  Future<void> addAddress([Address? address]) async
+  {
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _AddressForm(
+        service: addresses,
+        address: address,
+      ),
+    );
+
+    if(saved == true)
+    {
+      message(
+        address == null
+            ? 'Address added successfully'
+            : 'Address updated successfully',
+      );
+    }
+  }
+
   //Delete Vehicle
   Future<void> deleteVehicle(Vehicle vehicle) async
+  {
+    final confirmed = await confirmDelete(
+      'Delete vehicle?',
+      '${vehicle.displayName}?\n\nPlate: ${vehicle.plate}',
+    );
+
+    if(!confirmed) return;
+
+    try
+    {
+      await vehicles.deleteVehicle(vehicle.id);
+
+      message('Vehicle deleted successfully');
+    }
+    catch(error)
+    {
+      message('Unable to delete vehicle');
+    }
+  }
+
+  //Delete Address
+  Future<void> deleteAddress(Address address) async
+  {
+    final confirmed = await confirmDelete(
+      'Delete address?',
+      '${address.label}?\n\n${address.fullAddress}',
+    );
+
+    if(!confirmed) return;
+
+    try
+    {
+      await addresses.deleteAddress(address.id);
+
+      message('Address deleted successfully');
+    }
+    catch(error)
+    {
+      message('Unable to delete address');
+    }
+  }
+
+  // الطلبات القديمة ما بتتأثر لما نحذف العنوان
+  // لانه كل طلب فيه نسخة خاصة من العنوان
+
+  //Confirm Delete
+  Future<bool> confirmDelete(String title, String details) async
   {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -102,12 +173,10 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       {
         return AlertDialog
         (
-          title: Text('Delete vehicle?'),
+          title: Text(title),
 
           content: Text(
-            'Are you sure you want to delete '
-            '${vehicle.displayName}?\n\n'
-            'Plate: ${vehicle.plate}\n\n'
+            'Are you sure you want to delete $details\n\n'
             'This action cannot be undone.',
           ),
 
@@ -140,25 +209,14 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       },
     );
 
-    if(confirmed != true || !mounted)
-    {
-      return;
-    }
-
-    try
-    {
-      await vehicles.deleteVehicle(vehicle.id);
-
-      message('Vehicle deleted successfully');
-    }
-    catch(error)
-    {
-      message('Unable to delete vehicle');
-    }
+    return confirmed == true && mounted;
   }
 
-  //Vehicle Options Menu
-  Widget vehicleMenu(Vehicle vehicle)
+  //Edit and Delete Menu
+  Widget optionsMenu({
+    required VoidCallback onEdit,
+    required VoidCallback onDelete,
+  })
   {
     return PopupMenuButton<String>
     (
@@ -171,11 +229,11 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       {
         if(value == 'edit')
         {
-          addVehicle(vehicle);
+          onEdit();
         }
         else if(value == 'delete')
         {
-          deleteVehicle(vehicle);
+          onDelete();
         }
       },
 
@@ -334,29 +392,28 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
                     Icons.directions_car_outlined,
                     'Plate ${vehicle.plate}',
                     vehicle.displayName,
-                    trailing: vehicleMenu(vehicle),
+                    trailing: optionsMenu(
+                      onEdit: () => addVehicle(vehicle),
+                      onDelete: () => deleteVehicle(vehicle),
+                    ),
                   ),
-                  action: ListTile(
-                    onTap: ()=>addVehicle(),
-                    leading: const Icon(Icons.add, color: AppColors.primary),
-                    minLeadingWidth: 20,
-                    title: Text('Add a vehicle',
-                      style: AppTextStyles.title.copyWith(color: AppColors.primary)),
-                  ),
+                  action: addRow('Add a vehicle', () => addVehicle()),
                 ),
 
                 section('SAVED ADDRESSES'),
                 records<Address>(
                   stream: addressStream,
                   name: 'addresses',
-                  row: (address)
-                  {
-                    final street = [address.house.trim(), address.street.trim()]
-                        .where((part) => part.isNotEmpty).join(' ');
-                    final line = [street, address.area.trim()]
-                        .where((part) => part.isNotEmpty).join(', ');
-                    return detail(Icons.location_on_outlined, address.label, line);
-                  },
+                  row: (address) => detail(
+                    Icons.location_on_outlined,
+                    address.label,
+                    address.fullAddress,
+                    trailing: optionsMenu(
+                      onEdit: () => addAddress(address),
+                      onDelete: () => deleteAddress(address),
+                    ),
+                  ),
+                  action: addRow('Add an address', () => addAddress()),
                 ),
 
                 const SizedBox(height: 16),
@@ -420,6 +477,18 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen>
       ),
 
       trailing: trailing,
+    );
+  }
+
+  //Add Button Under the List
+  Widget addRow(String text, VoidCallback onTap)
+  {
+    return ListTile(
+      onTap: onTap,
+      leading: const Icon(Icons.add, color: AppColors.primary),
+      minLeadingWidth: 20,
+      title: Text(text,
+        style: AppTextStyles.title.copyWith(color: AppColors.primary)),
     );
   }
 
@@ -607,3 +676,160 @@ class _VehicleFormState extends State<_VehicleForm>
     );
   }
 }
+
+class _AddressForm extends StatefulWidget
+{
+  final AddressService service;
+  final Address? address;
+
+  const _AddressForm({required this.service, this.address});
+
+  @override
+  State<_AddressForm> createState() => _AddressFormState();
+}
+
+class _AddressFormState extends State<_AddressForm>
+{
+  final formKey = GlobalKey<FormState>();
+  bool saving = false;
+  String? errorText;
+
+  //Load Address Information
+  late final label = TextEditingController(text: widget.address?.label);
+  late final house = TextEditingController(text: widget.address?.house);
+  late final street = TextEditingController(text: widget.address?.streetLine);
+
+  @override
+  void dispose()
+  {
+    label.dispose();
+    house.dispose();
+    street.dispose();
+    super.dispose();
+  }
+
+  //Add or Update Address
+  Future<void> save() async
+  {
+    if (saving || !formKey.currentState!.validate()) return;
+    setState(()
+    {
+      saving = true;
+      errorText = null;
+    });
+
+    try
+    {
+      final old = widget.address;
+      final entered = Address.fromInput(house: house.text, street: street.text);
+
+      final address = Address(
+        id: old?.id ?? '',
+        label: label.text.trim(),
+        house: entered.house,
+        street: entered.street,
+        area: entered.area,
+
+        //Keep the map location when only the label changed
+        geo: entered.fullAddress == old?.fullAddress ? old?.geo : null,
+      );
+
+      if(old == null)
+      {
+        await widget.service.addAddress(address);
+      }
+      else
+      {
+        await widget.service.updateAddress(address);
+      }
+
+      if (mounted) Navigator.pop(context, true);
+    }
+    catch (error)
+    {
+      if (!mounted) return;
+      setState(()
+      {
+        saving = false;
+        errorText = 'Could not save this address. Please try again.';
+      });
+    }
+  }
+
+  //Address Field
+  Widget field(
+    String title,
+    String hint,
+    TextEditingController controller, {
+    String? Function(String?) validator = Validators.requiredField,
+    bool last = false,
+  })
+  {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: TextFormField(
+        controller: controller,
+        enabled: !saving,
+        decoration: InputDecoration(labelText: title, hintText: hint),
+        textCapitalization: TextCapitalization.words,
+        textInputAction: last ? TextInputAction.done : TextInputAction.next,
+        validator: (value) => (value ?? '').trim().length > 300
+            ? 'Use 300 characters or fewer.'
+            : validator(value),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context)
+  {
+    return PopScope(
+      canPop: !saving,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20, 24, 20, MediaQuery.viewInsetsOf(context).bottom + 24),
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  widget.address == null ? 'Add an address' : 'Edit address',
+                  style: AppTextStyles.title,
+                ),
+                field('Label', 'Home or Work', label),
+                field('House', 'Building 12', house),
+                field(
+                  'Street and area',
+                  'Rainbow Street, Jabal Amman',
+                  street,
+                  validator: Validators.streetAndArea,
+                  last: true,
+                ),
+                if (errorText != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(errorText!,
+                      style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: saving ? null : save,
+                  child: Text(
+                    saving ? 'Saving…' :
+                    widget.address == null ? 'Save address' : 'Save changes',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// نفس فكرة فورم السيارة
+// والشارع والمنطقة بنفس الخانة مثل صفحة الطلب
+// عشان العنوان المحفوظ يعبي الطلب بدون ما الكستمر يكتب اشي
