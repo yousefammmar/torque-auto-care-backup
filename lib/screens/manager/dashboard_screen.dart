@@ -471,16 +471,13 @@ class _RequestTile extends StatelessWidget
                 const SizedBox(width: 8),
 
                 //Request Status and Appointment Date
-                Flexible(
-                  fit: FlexFit.loose,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      StatusChip(status: status),
-                      const SizedBox(height: 6),
-                      Text(date, style: AppTextStyles.small),
-                    ],
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    StatusChip(status: status),
+                    const SizedBox(height: 6),
+                    Text(date, style: AppTextStyles.small),
+                  ],
                 ),
               ],
             ),
