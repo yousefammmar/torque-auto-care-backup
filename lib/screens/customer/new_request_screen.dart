@@ -64,12 +64,14 @@ class _NewRequestScreenState extends State<NewRequestScreen>
   final house = TextEditingController();
   final street = TextEditingController();
   final phone = TextEditingController();
+  final addressLabel = TextEditingController();
 
   //Saved Customer Information
   List<Vehicle> vehicles = [];
   List<Address> addresses = [];
   Vehicle? selectedVehicle;
   Address? selectedAddress;
+  bool saveAddress = false;
 
   //Appointment
   DateTime? day;
@@ -146,7 +148,7 @@ class _NewRequestScreenState extends State<NewRequestScreen>
   @override
   void dispose()
   {
-    for(final controller in [make, model, year, plate, house, street, phone])
+    for(final controller in [make, model, year, plate, house, street, phone, addressLabel])
     {
       controller.dispose();
     }
@@ -194,6 +196,47 @@ class _NewRequestScreenState extends State<NewRequestScreen>
 
     return Address.fromInput(house: house.text, street: street.text);
   }
+
+
+  //Check if the Address is Not Saved Yet
+  bool get isNewAddress
+  {
+    final entered = enteredAddress.fullAddress;
+
+    return !addresses.any((item) => item.fullAddress == entered);
+  }
+
+
+  //Save Address for Next Time
+  Future<void> saveNewAddress(Address address) async
+  {
+    final messenger = ScaffoldMessenger.of(context);
+
+    try
+    {
+      await addressService.addAddress(
+        Address(
+          id: '',
+          label: addressLabel.text.trim(),
+          house: address.house,
+          street: address.street,
+          area: address.area,
+        ),
+      );
+    }
+    catch(error)
+    {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Your request was sent, but the address was not saved.'),
+        ),
+      );
+    }
+  }
+
+
+  // بنحفظ العنوان بعد ما ينبعث الطلب
+  // واذا ما انحفظ الطلب بضل مبعوث عادي
 
 
   // اذا الكستمر عدل العنوان المحفوظ
@@ -313,6 +356,9 @@ class _NewRequestScreenState extends State<NewRequestScreen>
 
     setState(() => sending = true);
 
+    final address = enteredAddress;
+    final shouldSave = saveAddress && isNewAddress;
+
     try
     {
       final id = await requestService.createRequest(
@@ -326,12 +372,15 @@ class _NewRequestScreenState extends State<NewRequestScreen>
           plate: plate.text.trim(),
         ),
 
-        address: enteredAddress,
+        address: address,
         contactPhone: '+962${phone.text.trim()}',
         preferredAt: day!.copyWith(hour: hour),
       );
 
       if(!mounted) return;
+
+      //Do not keep the customer waiting for this
+      if(shouldSave) saveNewAddress(address);
 
       //Open Confirmation Screen
       Navigator.pushReplacement(
@@ -593,12 +642,49 @@ class _NewRequestScreenState extends State<NewRequestScreen>
         street,
         validator: Validators.streetAndArea,
       ),
+
+      //Save New Address
+      ListenableBuilder
+      (
+        listenable: Listenable.merge([house, street]),
+        builder: (context, child) => isNewAddress
+            ? saveAddressOption()
+            : const SizedBox.shrink(),
+      ),
       const SizedBox(height: 14),
 
       //Contact Phone
       PhoneField(controller: phone),
     ];
   }
+
+
+  //Save Address Checkbox and Label
+  Widget saveAddressOption()
+  {
+    return Column
+    (
+      children:
+      [
+        CheckboxListTile
+        (
+          value: saveAddress,
+          onChanged: (value) => setState(() => saveAddress = value ?? false),
+          title: Text('Save this address', style: AppTextStyles.body),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          activeColor: AppColors.primary,
+        ),
+
+        if(saveAddress)
+          checkedField('Address label', 'Home or Work', addressLabel),
+      ],
+    );
+  }
+
+
+  // الخيار بظهر بس اذا العنوان مش محفوظ عند الكستمر
+  // عشان ما يتكرر نفس العنوان
 
 
   //Text Field with Check Icon

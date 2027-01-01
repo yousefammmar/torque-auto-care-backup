@@ -125,6 +125,25 @@ void main()
   });
 
 
+  test('Same address is not saved twice', ()
+  {
+    final saved = Address(
+      id: 'a1',
+      label: 'Home',
+      house: 'Building 12',
+      street: 'Rainbow Street',
+      area: 'Jabal Amman',
+    );
+
+    final typed = Address.fromInput(
+      house: ' Building 12 ',
+      street: 'Rainbow Street ،Jabal Amman',
+    );
+
+    expect(typed.fullAddress, saved.fullAddress);
+  });
+
+
   test('Street needs an area', ()
   {
     expect(Validators.streetAndArea('Rainbow Street, Jabal Amman'), isNull);
